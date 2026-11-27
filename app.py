@@ -505,6 +505,9 @@ def get_connection_count(protocol):
 
 # --- Helpers ---
 def get_panel_port():
+    _env_port = os.environ.get("PORT", "").strip()
+    if _env_port.isdigit() and 1 <= int(_env_port) <= 65535:
+        return int(_env_port)
     if os.environ.get("DEV_MODE") or os.environ.get("FLASK_ENV") == "development":
         port_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dev_data", "panel_port.txt")
     else:
@@ -38519,6 +38522,8 @@ if __name__ == "__main__":
     
     ssl_context = None
     try:
+        if os.environ.get("PORT"):
+            raise RuntimeError("PORT is set (managed platform); TLS is terminated upstream")
         ensure_panel_certificate()
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(certfile=PANEL_CERT, keyfile=PANEL_KEY)
